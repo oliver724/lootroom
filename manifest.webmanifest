@@ -1,0 +1,17 @@
+{
+  "name": "Lootroom",
+  "short_name": "Lootroom",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#111119",
+  "theme_color": "#111119",
+  "icons": [
+    {
+      "src": "./assets/lootroom-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

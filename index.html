@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111119">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="description" content="Lootroom is a cozy place for your gaming crew to chat, plan, and share the next big win.">
+    <title>Lootroom — game together</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E">
+    <link rel="manifest" href="./manifest.webmanifest">
+    <link rel="apple-touch-icon" href="./assets/lootroom-icon.svg">
+    <link rel="stylesheet" href="styles.css">
+    <script src="config.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main id="auth-screen" class="auth-screen">
+      <section class="auth-visual" aria-label="About Lootroom">
+        <a class="auth-brand" href="#" aria-label="Lootroom home"><span>LR</span> LOOTROOM</a>
+        <div class="auth-artwork">
+          <div class="orbit orbit-one"></div>
+          <div class="orbit orbit-two"></div>
+          <div class="art-controller">🎮</div>
+          <div class="art-spark spark-one">✦</div>
+          <div class="art-spark spark-two">✧</div>
+          <div class="art-chip chip-one">SQUAD UP <span>↗</span></div>
+          <div class="art-chip chip-two"><i></i> READY WHEN YOU ARE</div>
+        </div>
+        <div class="auth-pitch">
+          <span class="auth-kicker">YOUR CREW IS HERE</span>
+          <h2>Better games.<br><span>Better together.</span></h2>
+          <p>Find your people, build your squad, and make every game night one to remember.</p>
+        </div>
+        <div class="auth-foot">MADE FOR THE LOVE OF THE GAME <span>✦</span></div>
+      </section>
+      <section class="auth-side">
+        <div class="auth-mobile-brand"><span>LR</span> LOOTROOM</div>
+        <div class="auth-card">
+          <div class="auth-card-mark">✦</div>
+          <span class="auth-kicker">WELCOME TO YOUR LOBBY</span>
+          <h1 id="auth-title">Welcome back</h1>
+          <p id="auth-description">Sign in with your username and password to jump back in.</p>
+          <p id="auth-setup-hint" class="auth-setup-hint" hidden></p>
+          <form id="auth-form">
+            <label for="auth-username">Username</label>
+            <input id="auth-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Your gamer tag" required>
+            <div class="auth-password-label">
+              <label for="auth-password">Password</label>
+              <span id="password-hint">At least 8 characters</span>
+            </div>
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="128" placeholder="Your password" required>
+            <div id="confirm-password-field" hidden>
+              <label for="auth-confirm-password">Confirm password</label>
+              <input id="auth-confirm-password" name="confirm-password" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="Type your password again">
+            </div>
+            <p id="auth-error" class="auth-error" role="alert" hidden></p>
+            <button id="auth-submit" class="auth-submit" type="submit">Log in <span>→</span></button>
+          </form>
+          <p class="auth-switch-copy"><span id="auth-switch-prompt">New around here?</span> <button id="auth-switch" type="button">Create an account</button></p>
+          <p class="auth-local-note"><span>ⓘ</span> Accounts are handled by Supabase. Password recovery isn’t set up for username-only accounts.</p>
+        </div>
+        <div class="auth-side-foot">© LOOTROOM <span>·</span> GAME TOGETHER</div>
+      </section>
+    </main>
+    <div id="app-shell" class="app-shell" hidden>
+      <nav class="server-rail" aria-label="Gaming spaces">
+        <a class="brand-mark" href="#" aria-label="Lootroom home">L<span>R</span></a>
+        <div class="rail-divider"></div>
+        <div id="server-list" class="server-list"></div>
+        <button id="add-server" class="server-button add-server" aria-label="Add a gaming space" title="Add a gaming space">+</button>
+        <button id="explore" class="server-button explore-button" aria-label="Explore spaces" title="Explore spaces">⌕</button>
+        <div class="rail-spacer"></div>
+        <button class="avatar self-avatar" aria-label="Your profile"><span id="rail-avatar-initial">Y</span><span class="status-dot online"></span></button>
+      </nav>
+
+      <aside class="space-sidebar">
+        <button class="space-heading" id="space-heading">
+          <span>
+            <span class="eyebrow">YOUR SPACE</span>
+            <strong id="space-name">The Guild</strong>
+          </span>
+          <span class="chevron">⌄</span>
+        </button>
+        <div class="sidebar-scroll">
+          <button class="sidebar-link active" data-view="chat"><span class="link-icon">✦</span> Chat home</button>
+          <button class="sidebar-link" data-view="events"><span class="link-icon">▦</span> Events <span class="new-pill">NEW</span></button>
+          <div class="channel-heading">
+            <span>TEXT CHANNELS</span>
+            <button id="add-channel" class="small-icon-button" aria-label="Add channel" title="Add channel">+</button>
+          </div>
+          <div id="channel-list" class="channel-list"></div>
+          <div class="channel-heading voice-heading"><span>VOICE LOUNGES</span><button class="small-icon-button" id="add-voice" aria-label="Add voice lounge" title="Add voice lounge">+</button></div>
+          <button class="channel voice-channel" id="voice-lounge"><span class="channel-hash">◖</span> Squad voice <span class="voice-live"></span></button>
+          <div id="voice-participants" class="voice-participants"></div>
+          <div class="sidebar-tip">
+            <span class="tip-sparkle">✧</span>
+            <strong>Good games start here.</strong>
+            <span>Bring your people together.</span>
+          </div>
+        </div>
+        <div class="user-card">
+          <button class="avatar self-avatar" aria-label="Your profile"><span id="card-avatar-initial">Y</span><span class="status-dot online"></span></button>
+          <div class="user-details"><strong id="profile-name">You</strong><span>Ready to play</span></div>
+          <button id="mute-button" class="user-control" aria-label="Toggle microphone" title="Toggle microphone">♩</button>
+          <button id="leave-call-button" class="user-control" aria-label="Leave voice call" title="Leave voice call">×</button>
+          <button id="signout-button" class="user-control signout-button" aria-label="Sign out" title="Sign out">↪</button>
+        </div>
+      </aside>
+
+      <main class="chat-panel">
+        <header class="chat-header">
+          <div class="current-channel">
+            <span class="header-hash">#</span>
+            <strong id="channel-title">general</strong>
+            <span class="header-separator"></span>
+            <span id="channel-topic" class="channel-topic">The lobby for all things gaming ✨</span>
+          </div>
+          <div class="header-actions">
+            <button id="mobile-nav-toggle" class="header-icon mobile-nav-toggle" aria-label="Browse channels" title="Browse channels">☰</button>
+            <button id="voice-button" class="header-icon voice-call-button" aria-label="Join voice lounge" title="Join voice lounge">◖ <span>Join voice</span></button>
+            <button id="member-toggle" class="header-icon selected" aria-label="Toggle member list" title="Toggle member list">♙</button>
+            <label class="search-box"><span>⌕</span><input id="search-input" type="search" placeholder="Search messages" aria-label="Search messages"><kbd>⌘ K</kbd></label>
+            <button id="notification-button" class="header-icon" aria-label="Enable notifications" title="Enable notifications">🔔</button>
+            <button id="help-button" class="header-icon" aria-label="Help" title="Help">?</button>
+          </div>
+        </header>
+        <div id="incoming-call-banner" class="incoming-call-banner" role="alert" hidden>
+          <span class="incoming-call-icon">◖</span>
+          <span class="incoming-call-copy"><strong id="incoming-call-title">Incoming call</strong><span id="incoming-call-description">Your squad is waiting.</span></span>
+          <button id="answer-call" class="answer-call-button" type="button">Join</button>
+          <button id="dismiss-call" class="dismiss-call-button" type="button" aria-label="Dismiss call">×</button>
+        </div>
+
+        <div class="conversation-layout">
+          <section class="conversation" aria-label="Channel messages">
+            <div id="chat-feed" class="chat-feed" aria-live="polite"></div>
+            <form id="message-form" class="message-composer">
+              <button type="button" class="composer-plus" id="attach-button" aria-label="Add an attachment" title="Add an attachment">+</button>
+              <input id="message-input" autocomplete="off" maxlength="500" placeholder="Message #general" aria-label="Write a message">
+              <div class="composer-tools">
+                <button type="button" class="composer-tool" id="gift-button" aria-label="Send a game gift" title="Send a game gift">◇</button>
+                <button type="button" class="composer-tool" id="emoji-button" aria-label="Add an emoji" title="Add an emoji">☺</button>
+                <button type="submit" class="send-button" aria-label="Send message" title="Send message">↑</button>
+              </div>
+            </form>
+            <div class="composer-footnote">Be kind. Have fun. <span>Press <kbd>Enter</kbd> to send</span></div>
+          </section>
+          <aside id="member-panel" class="member-panel" aria-label="Members"></aside>
+        </div>
+        <div id="toast" class="toast" role="status" aria-live="polite"></div>
+      </main>
+    </div>
+    <dialog id="modal" class="app-modal">
+      <form method="dialog" class="modal-card" id="modal-form">
+        <button class="modal-close" aria-label="Close">×</button>
+        <span class="modal-icon">✦</span>
+        <h2 id="modal-title">Make a space</h2>
+        <p id="modal-copy">Gather your crew somewhere that feels like yours.</p>
+        <label id="modal-label" for="modal-input">Space name</label>
+        <input id="modal-input" maxlength="30" placeholder="e.g. Cozy Questers">
+        <button id="modal-submit" class="modal-submit" value="default">Create space</button>
+      </form>
+    </dialog>
+    <dialog id="call-modal" class="call-modal">
+      <header class="call-modal-header">
+        <div><span class="call-live-dot"></span><strong id="call-title">Squad voice</strong><span>VOICE LOUNGE</span></div>
+        <button id="close-call" type="button" aria-label="Leave voice call" title="Leave voice call">×</button>
+      </header>
+      <div id="jitsi-container" class="jitsi-container"></div>
+      <p class="call-modal-note">Your browser may ask for microphone permission. Calls use meet.jit.si; video starts off.</p>
+    </dialog>
+  </body>
+</html>
